@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Residuos AR</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0a0f1e; color: #fff; font-family: sans-serif; }
+
+    #start-screen {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      height: 100vh; gap: 1.5rem; padding: 2rem;
+    }
+    #start-screen h1 { font-size: 1.6rem; text-align: center; }
+    #start-screen p  { color: rgba(255,255,255,0.55); text-align: center; font-size: 0.9rem; }
+
+    .model-selector {
+      display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    }
+    .model-btn {
+      padding: 0.7rem 1.4rem; border: none; border-radius: 10px;
+      font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: opacity 0.2s;
+    }
+    .model-btn:hover { opacity: 0.85; }
+    .organico   { background: #2d7a3a; color: #d0ffd6; }
+    .reciclable { background: #1a5fa8; color: #d0e8ff; }
+    .peligroso  { background: #8a2020; color: #ffd0d0; }
+
+    #ar-btn {
+      padding: 1rem 2.5rem; background: #fff; color: #0a0f1e;
+      border: none; border-radius: 12px; font-size: 1rem;
+      font-weight: 700; cursor: pointer; display: none;
+    }
+
+    /* Panel de info sobre el canvas AR */
+    #ar-overlay {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.75); border-radius: 14px;
+      padding: 1rem 1.4rem; max-width: 340px; width: 90%;
+      display: none; z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+    #ar-overlay h2 { font-size: 1rem; margin-bottom: 0.3rem; }
+    #ar-overlay p  { font-size: 0.78rem; color: rgba(255,255,255,0.7); }
+    #exit-ar {
+      margin-top: 0.8rem; background: rgba(255,255,255,0.15);
+      border: none; color: #fff; padding: 0.5rem 1.2rem;
+      border-radius: 8px; cursor: pointer; font-size: 0.8rem;
+    }
+
+    #no-ar-msg {
+      color: #ff8a8a; font-size: 0.82rem; display: none; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div id="start-screen">
+  <h1>🌍 Residuos en Realidad Aumentada</h1>
+  <p>Elige un tipo de residuo y colócalo sobre tu entorno real</p>
+
+  <div class="model-selector">
+    <button class="model-btn organico"   onclick="selectModel('organico')">🌿 Orgánico</button>
+    <button class="model-btn reciclable" onclick="selectModel('reciclable')">♻️ Reciclable</button>
+    <button class="model-btn peligroso"  onclick="selectModel('peligroso')">⚠️ Peligroso</button>
+  </div>
+
+  <button id="ar-btn" onclick="startAR()">📷 Abrir en AR</button>
+  <p id="no-ar-msg">Tu navegador no soporta WebXR AR.<br>Usa Chrome en Android con ARCore.</p>
+</div>
+
+<!-- Panel superpuesto durante AR -->
+<div id="ar-overlay">
+  <h2 id="overlay-title"></h2>
+  <p id="overlay-desc"></p>
+  <button id="exit-ar" onclick="exitAR()">Salir de AR</button>
+</div>
+
+<!-- Three.js r128 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="ar.js"></script>
+</body>
+</html>
