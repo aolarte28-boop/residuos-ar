@@ -111,7 +111,7 @@ async function startAR() {
     // 4. Pedir sesión AR
     xrSession = await navigator.xr.requestSession('immersive-ar', {
       requiredFeatures: ['hit-test'],
-      optionalFeatures: ['dom-overlay'],
+      optionalFeatures: ['dom-overlay', 'local-floor', 'local'],
       domOverlay: { root: document.getElementById('ar-overlay') }
     });
 
@@ -142,9 +142,23 @@ async function startAR() {
     // 7. Añadir grupo a la escena
     scene.add(loadedGroup);
 
-    // 8. Configurar hit-test
+    // 8. Configurar hit-test con fallback de reference space
+    //    Algunos dispositivos no soportan 'local', se cae a 'viewer'
     const viewerSpace = await xrSession.requestReferenceSpace('viewer');
     hitTestSource = await xrSession.requestHitTestSource({ space: viewerSpace });
+
+    // Reference space para el bucle: intentar local-floor > local > viewer
+    let mainRefSpace;
+    try {
+      mainRefSpace = await xrSession.requestReferenceSpace('local-floor');
+    } catch {
+      try {
+        mainRefSpace = await xrSession.requestReferenceSpace('local');
+      } catch {
+        mainRefSpace = await xrSession.requestReferenceSpace('viewer');
+      }
+    }
+    xrSession._mainRefSpace = mainRefSpace;
 
     // 9. Eventos
     xrSession.addEventListener('select', onSelect);
@@ -171,7 +185,11 @@ async function startAR() {
 function onXRFrame(time, frame) {
   if (!frame) return;
 
-  const referenceSpace = renderer.xr.getReferenceSpace();
+  // Usar el reference space que el dispositivo sí soporta
+  const referenceSpace = (xrSession && xrSession._mainRefSpace)
+    ? xrSession._mainRefSpace
+    : renderer.xr.getReferenceSpace();
+
   const results = frame.getHitTestResults(hitTestSource);
 
   if (results.length > 0) {
